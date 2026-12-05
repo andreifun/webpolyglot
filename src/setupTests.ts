@@ -17,8 +17,10 @@ beforeEach(() => {
   localStorageMock.clear.mockClear();
 });
 
-// Mock navigator.language
-Object.defineProperty(navigator, 'language', {
-  value: 'en-US',
-  writable: true
-});
+// Mock navigator.language (absent in the node environment core tests use on Node 20)
+if (typeof navigator !== 'undefined') {
+  Object.defineProperty(navigator, 'language', {
+    value: 'en-US',
+    writable: true
+  });
+}

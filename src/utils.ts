@@ -1,4 +1,4 @@
-import { Translations } from './types';
+import type { Translations } from "./core";
 
 /**
  * Helper function to get nested translation

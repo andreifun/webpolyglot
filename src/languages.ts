@@ -122,3 +122,14 @@ export function getPopularLanguages(): LanguageInfo[] {
   const popularCodes = ['en', 'es', 'fr', 'de', 'it', 'pt', 'ru', 'zh', 'ja', 'ko', 'ar', 'hi', 'tr', 'pl', 'nl'];
   return LANGUAGES.filter(lang => popularCodes.includes(lang.code));
 }
+
+/**
+ * The first supported language spoken in a country (ISO 3166-1 alpha-2), in
+ * the order `supported` lists them. The caller supplies the country, for
+ * example from its own record of where a customer is; WebPolyglot never
+ * looks up a visitor's location.
+ */
+export function suggestLanguage(countryCode: string, supported: readonly string[]): string | null {
+  const spoken = getLanguagesByCountry(countryCode).map((lang) => lang.code);
+  return supported.find((code) => spoken.includes(code)) ?? null;
+}

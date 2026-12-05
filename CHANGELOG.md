@@ -2,6 +2,30 @@
 
 All notable changes to this project are documented here.
 
+## [3.0.0] - 2026-12-05
+
+### Added
+
+- `webpolyglot/core`: translation without React, for server components, route handlers, edge workers and scripts
+- `{name}` variables and Intl plural forms in `t(key, vars)`
+- `I18nProvider`'s `language` prop: start in the server's choice without switching on mount
+- `intl` on `useTranslation()`: the current language's BCP 47 tag for Intl formatters
+- `config.intlLocales` for plural rules and formatting per language
+- `negotiateLanguage`, `languageFromHeaders`, `parseAcceptLanguage`, `readCookie`, `languageCookie`
+- `suggestLanguage(country, supported)`: a supported language for a country the caller supplies
+- `webpolyglot/next`: `getLanguage()` and `saveLanguageChoice()` for the App Router
+- `setLanguage` also saves the choice in a cookie, so the server renders the same language
+- releases publish from GitHub Actions with npm trusted publishing and provenance
+
+### Removed
+
+- `getLocationBasedLanguages`: it asked the browser for GPS coordinates and sent them to a third-party reverse-geocoding service
+- `getTimezoneBasedLanguages` and `getBrowserLanguageWithFallback`
+
+### Fixed
+
+- the CLI build failed without `@types/fs-extra` and `@types/inquirer`
+
 ## [2.0.1] - 2026-04-07
 
 ### Fixed

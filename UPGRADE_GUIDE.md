@@ -1,36 +1,66 @@
-# Upgrade Guide: 1.x to 2.0
+# Upgrade Guide
 
-WebPolyglot 2.0 is a reset release.
+## 2.x to 3.0
 
-## What changed
+`I18nProvider`, `useTranslation` and the `translations` and `config` props work
+as before. Three things changed.
 
-- the separate CLI package story is gone
-- the canonical command is now `webpolyglot`
-- the canonical init flow is now `npx webpolyglot@latest init`
-- loader-based APIs and docs are removed
-- the CLI no longer tries to auto-edit your app files
-- `init` now generates safe provider/setup files instead
+### Location detection is removed
 
-## New workflow
+`getLocationBasedLanguages`, `getTimezoneBasedLanguages` and
+`getBrowserLanguageWithFallback` are gone. The first asked the browser for the
+visitor's GPS position and sent it to a third-party service. To suggest a
+language from a country your app already knows (for example a customer's
+billing country), call `suggestLanguage`:
 
-```bash
-npx webpolyglot@latest init
+```ts
+import { suggestLanguage } from 'webpolyglot/core';
+
+suggestLanguage('MD', ['en', 'ro']); // 'ro'
 ```
 
-Then follow `webpolyglot.setup.md` in your app.
+### `t` takes variables and plurals
 
-## Library API
+`t(key)` still returns the string or the key. `t(key, vars)` fills `{name}`
+placeholders, and `vars.count` picks a plural form from an object of Intl
+plural categories:
 
-The core runtime remains intentionally small:
+```json
+{ "nights": { "one": "{count} night", "other": "{count} nights" } }
+```
 
-- `I18nProvider`
-- `useTranslation`
+```tsx
+t('nights', { count: 3 }); // "3 nights"
+```
 
-Translations are passed through the `translations` prop.
+### Render the server's language
 
-## Recommended migration
+Choose the language on the server and pass it to the provider, so the first
+render and the client agree:
 
-1. Remove any old loader-based setup.
-2. Regenerate setup with `npx webpolyglot@latest init`.
-3. Move your app to the generated provider pattern.
-4. Delete any legacy bootstrap or injection files from older experiments.
+```tsx
+// app/layout.tsx
+import { getLanguage } from 'webpolyglot/next';
+import { config } from './i18n';
+import { WebPolyglotProvider } from './webpolyglot-provider';
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const language = await getLanguage(config);
+  return (
+    <html lang={language}>
+      <body>
+        <WebPolyglotProvider language={language}>{children}</WebPolyglotProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+`setLanguage` now also writes a cookie named after `storageKey` (default
+`language`), which `getLanguage` reads.
+
+## 1.x to 2.0
+
+WebPolyglot 2.0 reset the package around one `webpolyglot` package and the
+`npx webpolyglot@latest init` command. Remove loader-based setup, run `init`,
+and follow the generated `webpolyglot.setup.md`.

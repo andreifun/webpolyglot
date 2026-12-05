@@ -117,6 +117,55 @@ export function LanguageSwitcher() {
 }
 ```
 
+## Variables and plurals
+
+`t(key, vars)` fills `{name}` placeholders. When `vars.count` is a number and
+the value is an object of Intl plural categories, each language picks its own
+form:
+
+```json
+{
+  "greeting": "Hello, {name}",
+  "nights": { "one": "{count} night", "other": "{count} nights" }
+}
+```
+
+```tsx
+t('greeting', { name: 'Ana' }); // "Hello, Ana"
+t('nights', { count: 3 });      // "3 nights"
+```
+
+A key missing in the current language falls back to `fallbackLanguage`, then
+to the key itself.
+
+## Server rendering
+
+`webpolyglot/core` has no React import, so it runs in server components, route
+handlers and edge workers:
+
+```ts
+import { languageFromHeaders, translator, type PolyglotConfig } from 'webpolyglot/core';
+
+const config: PolyglotConfig<'en' | 'ro'> = {
+  defaultLanguage: 'en',
+  dictionaries: { en, ro },
+  storageKey: 'language',
+};
+
+const language = languageFromHeaders(config, request.headers);
+const t = translator(config, language);
+```
+
+The language is chosen from the saved cookie, then `Accept-Language`, then an
+optional suggestion, then `defaultLanguage`. In the Next.js App Router,
+`getLanguage(config)` from `webpolyglot/next` does the same with
+`next/headers`. Pass the result to `I18nProvider`'s `language` prop so the
+client starts in the same language. `setLanguage` saves the choice in
+`localStorage` and in a cookie of the same name.
+
+WebPolyglot never looks up a visitor's location. To suggest a language for a
+country your app already knows, use `suggestLanguage(country, supported)`.
+
 ## CLI
 
 Initialize a project:
