@@ -1,7 +1,7 @@
 {
   "name": "webpolyglot",
-  "version": "2.0.1",
-  "description": "React and Next.js i18n with a production-ready CLI bootstrapper.",
+  "version": "3.0.0",
+  "description": "React and Next.js i18n: server-safe translation core, plurals and variables, with a CLI bootstrapper.",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
@@ -13,6 +13,21 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs",
       "require": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.mjs",
+      "require": "./dist/core.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.mjs",
+      "require": "./dist/react.js"
+    },
+    "./next": {
+      "types": "./dist/next.d.ts",
+      "import": "./dist/next.mjs",
+      "require": "./dist/next.js"
     },
     "./package.json": "./package.json"
   },
@@ -55,6 +70,7 @@
     "inquirer": "^9.2.12"
   },
   "peerDependencies": {
+    "next": ">=15.0.0",
     "react": ">=16.8.0",
     "react-dom": ">=16.8.0"
   },
@@ -65,6 +81,8 @@
     "@testing-library/jest-dom": "^6.1.4",
     "@testing-library/react": "^14.1.2",
     "@testing-library/user-event": "^14.5.1",
+    "@types/fs-extra": "^11.0.4",
+    "@types/inquirer": "^9.0.10",
     "@types/jest": "^29.5.8",
     "@types/react": "^18.2.37",
     "@types/react-dom": "^18.2.15",
@@ -83,5 +101,10 @@
   "bugs": {
     "url": "https://github.com/andreifun/webpolyglot/issues"
   },
-  "homepage": "https://github.com/andreifun/webpolyglot#readme"
+  "homepage": "https://github.com/andreifun/webpolyglot#readme",
+  "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    }
+  }
 }

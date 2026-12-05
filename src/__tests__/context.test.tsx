@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { I18nProvider, useTranslation } from '../context';
+import { I18nProvider, useTranslation } from '../react';
 
 // Mock localStorage
 const mockLocalStorage = {
@@ -161,5 +161,74 @@ describe('I18nProvider and useTranslation', () => {
     }).toThrow('useTranslation must be used within an I18nProvider');
     
     consoleSpy.mockRestore();
+  });
+});
+
+describe('I18nProvider in 3.0', () => {
+  const dictionaries = {
+    en: { hello: 'Hello, {name}', items: { one: '{count} item', other: '{count} items' } },
+    ro: { hello: 'Bună, {name}', items: { one: '{count} articol', few: '{count} articole', other: '{count} de articole' } },
+  };
+
+  function Probe() {
+    const { t, intl, setLanguage } = useTranslation();
+    return (
+      <div>
+        <span data-testid="hello">{t('hello', { name: 'Ana' })}</span>
+        <span data-testid="items">{t('items', { count: 3 })}</span>
+        <span data-testid="intl">{intl}</span>
+        <button onClick={() => setLanguage('en')}>English</button>
+      </div>
+    );
+  }
+
+  it('starts in the language the server chose and keeps it', () => {
+    mockLocalStorage.getItem.mockReturnValue('en');
+    render(
+      <I18nProvider translations={dictionaries} language="ro" config={{ intlLocales: { ro: 'ro-RO' } }}>
+        <Probe />
+      </I18nProvider>
+    );
+    expect(screen.getByTestId('hello')).toHaveTextContent('Bună, Ana');
+    expect(screen.getByTestId('items')).toHaveTextContent('3 articole');
+    expect(screen.getByTestId('intl')).toHaveTextContent('ro-RO');
+  });
+
+  it('saves a new choice in storage and in a cookie', () => {
+    render(
+      <I18nProvider translations={dictionaries} language="ro" config={{ storageKey: 'lang' }}>
+        <Probe />
+      </I18nProvider>
+    );
+    fireEvent.click(screen.getByText('English'));
+    expect(screen.getByTestId('hello')).toHaveTextContent('Hello, Ana');
+    expect(mockLocalStorage.setItem).toHaveBeenCalledWith('lang', 'en');
+    expect(document.cookie).toContain('lang=en');
+  });
+
+  it('follows a new server language and keeps local choices between', () => {
+    const { rerender } = render(
+      <I18nProvider translations={dictionaries} language="ro">
+        <Probe />
+      </I18nProvider>
+    );
+    fireEvent.click(screen.getByText('English'));
+    rerender(
+      <I18nProvider translations={dictionaries} language="ro">
+        <Probe />
+      </I18nProvider>
+    );
+    expect(screen.getByTestId('hello')).toHaveTextContent('Hello, Ana');
+    rerender(
+      <I18nProvider translations={dictionaries} language="en">
+        <Probe />
+      </I18nProvider>
+    );
+    rerender(
+      <I18nProvider translations={dictionaries} language="ro">
+        <Probe />
+      </I18nProvider>
+    );
+    expect(screen.getByTestId('hello')).toHaveTextContent('Bună, Ana');
   });
 });
