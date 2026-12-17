@@ -1,6 +1,6 @@
 {
   "name": "webpolyglot",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "React and Next.js i18n: server-safe translation core, plurals and variables, with a CLI bootstrapper.",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
