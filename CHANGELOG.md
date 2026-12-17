@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here.
 
+## [3.1.0] - 2026-12-17
+
+### Added
+
+- A dictionary can hold a dotted key as one property (`"error.offline": "Offline"`) as well as nested objects; the property wins when both exist
+
+### Fixed
+
+- A key that names an inherited object property (such as `toString`) is no longer read as a translation
+
 ## [3.0.0] - 2026-12-05
 
 ### Added

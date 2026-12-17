@@ -49,6 +49,20 @@ describe('translate', () => {
     expect(translate(config, 'pl', 'nights', { count: 5 })).toBe('5 nocy');
   });
 
+  it('reads a dotted key stored as one property, and nested keys', () => {
+    const flat: PolyglotConfig = {
+      defaultLanguage: 'en',
+      dictionaries: {
+        en: { 'error.offline': 'Offline', 'status.Needs attention': 'Needs attention', menu: { open: 'Open' } },
+        ro: { 'error.offline': 'Fără conexiune' },
+      },
+    };
+    expect(translate(flat, 'ro', 'error.offline')).toBe('Fără conexiune');
+    expect(translate(flat, 'ro', 'status.Needs attention')).toBe('Needs attention');
+    expect(translate(flat, 'en', 'menu.open')).toBe('Open');
+    expect(translate(flat, 'en', 'menu.toString')).toBe('menu.toString');
+  });
+
   it('falls back to the default language, then the key', () => {
     expect(translate(config, 'ro', 'onlyEnglish')).toBe('English only');
     expect(translator(config, 'ro')('missing.key')).toBe('missing.key');

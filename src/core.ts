@@ -51,7 +51,8 @@ export function interpolate(text: string, vars?: Vars): string {
 }
 
 /**
- * Reads a dotted key. A value that is an object of Intl plural categories
+ * Reads a dotted key, either stored as one property (`"error.offline"`) or as
+ * nested objects; the property wins. A value that is an object of Intl plural categories
  * (`{ "one": "{count} night", "other": "{count} nights" }`) is resolved with
  * `count`, so each language uses its own plural forms.
  */
@@ -61,10 +62,16 @@ export function lookup(
   locale: string,
   count?: number
 ): string | undefined {
-  let node: string | Translations | undefined = dictionary;
-  for (const part of key.split('.')) {
-    if (!node || typeof node !== 'object' || !(part in node)) return undefined;
-    node = node[part];
+  if (!dictionary) return undefined;
+  let node: string | Translations | undefined = Object.prototype.hasOwnProperty.call(dictionary, key)
+    ? dictionary[key]
+    : undefined;
+  if (node === undefined) {
+    node = dictionary;
+    for (const part of key.split('.')) {
+      if (!node || typeof node !== 'object' || !Object.prototype.hasOwnProperty.call(node, part)) return undefined;
+      node = node[part];
+    }
   }
   if (typeof node === 'string') return node;
   if (node && typeof node === 'object' && count !== undefined) {
